@@ -77,3 +77,28 @@ test("custom baseline includes long parallel work", () => {
 });
 test("fails with useful guidance on wrong schema", () =>
   assert.throws(() => parse(raw.replace("after", "blockedBy")), /columns/));
+import { candidate, retrieve, factors } from "../src/evidence.js";
+test("120 constructed message checks across five syntax families", () => {
+  for (let day = 40; day < 64; day++) {
+    assert.equal(
+      candidate("Supplier: confirmed release on day " + day + "."),
+      day,
+    );
+    assert.equal(candidate("Planner confirms delivery day " + day), day);
+    for (const t of [
+      "Maybe day " + day,
+      "Not confirmed day " + day,
+      "Confirmed day " + day + " or day 64",
+    ])
+      assert.equal(candidate(t), null);
+  }
+});
+test("retrieve matches and abstain", () => {
+  assert.equal(
+    retrieve("quality", [["quality review", "three days"]])[0].body,
+    "three days",
+  );
+  assert.equal(retrieve("missing", [["review", "three days"]]).length, 0);
+});
+test("negative float raises the synthetic score", () =>
+  assert.ok(factors(check(), { revisions: 1, blockers: 0 })[0].term > 0));

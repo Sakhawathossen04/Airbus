@@ -89,3 +89,12 @@ class Checks(unittest.TestCase):
             self.assertEqual(
                 client.get("/v1/history", headers=headers).json()[0]["id"], saved
             )
+
+    def test_local_draft(self):
+        from services.api.brief import draft
+        from unittest.mock import patch
+
+        with patch.dict(os.environ, {"AERO_OLLAMA_MODEL": ""}):
+            self.assertEqual(
+                draft({"Executive": "E", "Engineering": "D"})["mode"], "template"
+            )

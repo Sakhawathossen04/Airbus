@@ -71,10 +71,13 @@ createIcons({
 const label = () =>
   custom ? "Imported schedule" : $("project").selectedOptions[0].textContent;
 function reset() {
+  evidence = null;
   for (const k of controls)
     $(k)[typeof defaults[k] === "boolean" ? "checked" : "value"] = defaults[k];
   update();
 }
+let evidence = null,
+  guided = false;
 function update() {
   $("verdict").textContent = "";
   $("verify").disabled = custom;
@@ -87,6 +90,8 @@ function update() {
       typeof defaults[k] === "boolean" ? $(k).checked : +$(k).value,
     ]),
   );
+  if (evidence && (evidence.day !== state.day || evidence.project !== label()))
+    evidence = null;
   result = evaluate(rows, state);
   selected = result.best;
   $("notice").textContent = "";
@@ -182,6 +187,11 @@ function draw() {
   $("count").textContent = records.length;
   $("band").textContent =
     "Simulated finish · P50 D" + selected.p50 + " / P90 D" + selected.p90;
+  $("inbox").textContent = evidence ? "Evidence linked" : "Evidence inbox";
+  $("lesson").textContent =
+    "First check the source. Then compare the extra cost with the days recovered. Would you approve " +
+    selected.id +
+    " if preparation time disappears? Open Challenge this plan to test it.";
   renderChart();
 }
 function renderChart() {
@@ -310,6 +320,7 @@ $("file").onchange = async () => {
     if (f.size > 50000) throw Error("CSV limit is 50 KB.");
     rows = parse(await f.text());
     custom = true;
+    evidence = null;
     $("imported")?.remove();
     const opt = new Option("Imported schedule", "Custom", false, true);
     opt.disabled = true;
@@ -359,6 +370,14 @@ $("review").onclick = () => {
       state.day +
       '. Confirm the team can deliver the selected plan and escalate any remaining delay.</p><form id="record"><label>Decision<select id="action"><option>Approve</option><option>Revise</option><option>Reject</option></select></label><label>Reason and next action<textarea required minlength="5" maxlength="400" rows="3" id="note"></textarea></label><label><input type="checkbox" required> I checked the source date and assumptions.</label><button class="primary">Save decision</button></form>',
   );
+  $("record").insertAdjacentHTML(
+    "afterbegin",
+    "<p>" +
+      (evidence
+        ? "Confirmed input · " + escape(evidence.text)
+        : "Manual scenario · no message linked") +
+      "</p>",
+  );
   if (selected !== result.best)
     $("record").insertAdjacentHTML(
       "afterbegin",
@@ -384,6 +403,9 @@ $("review").onclick = () => {
       finish: selected.finish,
       late: selected.late,
       risk: result.risk,
+      evidence,
+      recommended: result.best.id,
+      range: [selected.p50, selected.p90],
     };
     try {
       localStorage.setItem("recovery-v2", JSON.stringify([entry, ...records]));
@@ -409,6 +431,7 @@ $("audit").onclick = () =>
               escape(e.action + " " + e.plan + " · " + e.project) +
               "</b><p>" +
               escape(e.reason) +
+              (e.evidence ? "<br>Source · " + escape(e.evidence.text) : "") +
               '</p><span class="caption">' +
               escape(
                 new Date(e.time).toLocaleString() +
@@ -568,5 +591,201 @@ $("brief").onclick = () => {
   window.print();
   showTasks = last;
   renderChart();
+};
+import { candidate, factors, retrieve } from "./evidence";
+$("mode").onclick = () => {
+  guided = !guided;
+  $("lesson").hidden = !guided;
+  $("mode").textContent = guided ? "Expert view" : "Guided view";
+};
+$("inbox").onclick = () => {
+  modal(
+    "Resolve a release update",
+    "<p>Original schedule · D40. Current scenario · D" +
+      state.day +
+      '. Use fictional records only. Review the source before applying it.</p><label>Supplier message<textarea id="message" maxlength="200"></textarea></label><p id="candidate"></p><label><input type="checkbox" id="attest"> I checked the source and date.</label><button class="primary" id="apply" disabled>Apply verified date</button>',
+  );
+  const message = $("message");
+  message.value = evidence?.text || "Supplier: confirmed release on day 54.";
+  function check() {
+    const d = candidate(message.value);
+    $("candidate").textContent =
+      d === null
+        ? "Unresolved. Enter one confirmed date between day 40 and 64."
+        : "D" +
+          d +
+          " · " +
+          (d - 40) +
+          " days after baseline. " +
+          (d === state.day
+            ? "Matches the scenario."
+            : "Conflicts with the current scenario.");
+    $("apply").disabled = d === null || !$("attest").checked;
+  }
+  message.oninput = () => {
+    $("attest").checked = false;
+    check();
+  };
+  $("attest").onchange = check;
+  check();
+  $("apply").onclick = () => {
+    const day = candidate(message.value);
+    if (!day || !$("attest").checked) return;
+    evidence = {
+      text: message.value,
+      day,
+      project: label(),
+      at: new Date().toISOString(),
+    };
+    $("day").value = day;
+    dlg.close();
+    update();
+  };
+};
+$("explain").onclick = () => {
+  const terms = factors(result, state);
+  modal(
+    "Why is Plan A at risk?",
+    "<p>" +
+      (result.risk === null
+        ? "Outside the model range."
+        : "Estimated probability of missing the target · " +
+          result.risk +
+          "%") +
+      "</p><table><tr><th>Signal</th><th>Input</th><th>Log-odds</th></tr>" +
+      terms
+        .map(
+          (t) =>
+            "<tr><td>" +
+            t.key +
+            "</td><td>" +
+            t.value +
+            "</td><td>" +
+            t.term.toFixed(3) +
+            "</td></tr>",
+        )
+        .join("") +
+      '</table><p>Positive terms increase estimated risk. A negative margin means work already extends beyond the target. The intercept is 1.025. These associations come from simulated projects.</p><p>Recovery options are ranked by delay and cost independently of this score.</p><button id="score" class="primary">Verify model calculation</button><p id="modelstatus"></p>',
+  );
+  const out = $("modelstatus");
+  if (!result.risk || custom) {
+    $("score").disabled = true;
+    out.textContent =
+      "Remote verification is limited to in-range built-in scenarios.";
+  }
+  $("score").onclick = async () => {
+    out.textContent = "Checking…";
+    try {
+      const response = await fetch(
+        "/api/forecast?" +
+          new URLSearchParams(terms.map((t) => [t.key, t.value])),
+        { signal: AbortSignal.timeout(20000) },
+      );
+      const obj = await response.json();
+      out.textContent =
+        response.ok && Math.abs(obj.percent - Number(result.risk)) < 0.051
+          ? "Python model matched · " + obj.percent + "%"
+          : "Model discrepancy. Recheck before use.";
+    } catch {
+      out.textContent = "Local estimate only. Service unavailable.";
+    }
+  };
+};
+$("path").onclick = () => {
+  const tasks = selected.tasks;
+  modal(
+    "Dependency explorer",
+    '<label>Inspect a task<select id="node">' +
+      tasks.map((t) => "<option>" + t.id + "</option>").join("") +
+      '</select></label><div id="edges"></div>',
+  );
+  const inspect = () => {
+    const t = tasks.find((t) => t.id === $("node").value);
+    const children = tasks
+      .filter((v) => v.after.includes(t.id))
+      .map((v) => v.id);
+    const related = new Set([t.id]);
+    for (const v of tasks)
+      if (v.after.some((k) => related.has(k))) related.add(v.id);
+    $("edges").innerHTML =
+      "<p>" +
+      t.team +
+      " · D" +
+      t.start +
+      " to D" +
+      t.end +
+      "</p><b>Predecessors</b><p>" +
+      (t.after.join(", ") || "None") +
+      "</p><b>Direct successors</b><p>" +
+      (children.join(", ") || "None") +
+      "</p><b>Downstream tasks · " +
+      (related.size - 1) +
+      "</b><p>" +
+      [...related].slice(1).join(", ") +
+      "</p><p>Only explicit dependencies are shown. Team capacity can also delay work.</p>";
+  };
+  $("node").onchange = inspect;
+  $("node").value = "delivery";
+  inspect();
+};
+$("assist").onclick = () => {
+  modal(
+    "PM copilot",
+    '<p>Search scenario facts and saved decisions on this device. Answers are retrieved from records. No text is sent to a chatbot.</p><input id="query" type="search" placeholder="Ask about cost, risk or quality" aria-label="Search evidence"><div id="answers"></div>',
+  );
+  const docs = [
+    [
+      "Budget and cost",
+      "Plan " +
+        selected.id +
+        " costs " +
+        money(selected.cost) +
+        " under a " +
+        money(state.cap) +
+        " limit. Preferred plan: " +
+        result.best.id +
+        ".",
+    ],
+    [
+      "Release and delay",
+      "Release D" +
+        state.day +
+        " · finish D" +
+        selected.finish +
+        " · " +
+        selected.late +
+        " days late. " +
+        (evidence?.text || "Manual input."),
+    ],
+    [
+      "Risk and uncertainty",
+      "Plan A risk: " +
+        (result.risk === null ? "outside range" : result.risk + "%") +
+        ". Selected plan P90: day " +
+        selected.p90 +
+        ".",
+    ],
+    [
+      "Quality review",
+      "Every option retains three review days. Confirm the resource booking before approval.",
+    ],
+    ...records
+      .filter((e) => e.project === label())
+      .map((e) => [
+        "Decision " + e.plan + " · " + e.time,
+        e.action + " · " + e.reason,
+      ]),
+  ];
+  $("query").oninput = () => {
+    $("answers").innerHTML =
+      retrieve($("query").value, docs)
+        .map(
+          (d) =>
+            "<p><b>" + escape(d.title) + "</b><br>" + escape(d.body) + "</p>",
+        )
+        .join("") || "<p>No matching evidence. Ask the responsible team.</p>";
+  };
+  $("query").value = "cost risk";
+  $("query").oninput();
 };
 reset();

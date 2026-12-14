@@ -22,3 +22,8 @@ Install local/ml/requirements.txt from the local folder with `python -m pip inst
 Select a plan, pin it in Compare scenarios, then change budget or capacity. Inspect projected finish percentiles and Challenge this plan before deciding. Search the Tasks view by ID, team or predecessor. Print brief opens the browser print dialog. A pin is session-only. CSV data never goes to the verification endpoint. Forecast scores are demonstration data.
 
 Run the UI smoke test after deployment with Python Playwright and Chromium installed: python tests/browser_audit.py https://aerosynapse-ai.vercel.app/ . This creates screenshots in an ignored folder using a fresh browser context. It tests no live customer data.
+
+## Evidence and forecasting
+Resolve a controlled release message in Evidence inbox before review. Changing the release or project invalidates the link. A simulated statement is not proof of supplier consent. The copilot ranks local record snippets by term matches. Guided mode adds prompts. Dependencies shows the explicit graph. The Python endpoint /api/forecast recomputes the browser score from numeric features only. It reads the frozen weights. It is not an independent validation dataset.
+
+In local/, run python -m ml.calibration for the held-out descriptive bins. Optional local generation uses GET /v1/brief/{decision_id} with the demo role header. Set AERO_OLLAMA_MODEL to an installed model on loopback port 11434 before launching. It receives only two summary fields. Any generation requires review. Otherwise a deterministic template is used. Human testing, secure shared accounts and managed storage are outside this demonstrator.

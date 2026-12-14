@@ -815,3 +815,36 @@ dialog {
     break-inside: avoid;
   }
 }
+#lab {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: -6px 0 16px;
+}
+#lab button {
+  font-size: 13px;
+  padding: 6px 11px;
+  border-color: #d5dfe2;
+  color: #174954;
+}
+#mode {
+  margin-left: auto;
+}
+#lesson {
+  background: #d7f4ea;
+  border-left: 3px solid teal;
+  padding: 14px;
+  margin-bottom: 15px;
+}
+#query {
+  width: 100%;
+  border: 1px solid #c6d3de;
+  border-radius: 7px;
+  padding: 10px;
+}
+@media print {
+  #lab,
+  #lesson {
+    display: none;
+  }
+}

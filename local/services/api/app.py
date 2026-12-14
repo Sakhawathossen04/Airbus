@@ -161,4 +161,11 @@ def report(key: int, role=Depends(auth)):
         }
 
 
+@app.get("/v1/brief/{key}")
+def summary(key: int, role=Depends(auth)):
+    from services.api.brief import draft
+
+    return draft(report(key, role))
+
+
 app.mount("/", StaticFiles(directory=ROOT / "apps/web", html=True))
