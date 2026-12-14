@@ -69,3 +69,23 @@ class Checks(unittest.TestCase):
         self.assertEqual(post("decisions", dict(x, choice="C")).status_code, 422)
         self.assertEqual(post("decisions", x).status_code, 200)
         self.assertEqual(post("decisions", x).status_code, 409)
+
+    def test_report_history_and_retrieval(self):
+        token = client.get("/v1/session/pm").json()["token"]
+        headers = {"X-Session": token}
+        key = post("runs", body).json()["id"]
+        self.assertEqual(
+            client.get(f"/v1/runs/{key}", headers=headers).json()["best"], "B"
+        )
+        for action in ("Approve", "Reject", "Revise"):
+            run_id = post("runs", body).json()["id"]
+            saved = post(
+                "decisions",
+                dict(run_id=run_id, choice="B", action=action, note="Check timing"),
+            ).json()["id"]
+            report = client.get(f"/v1/reports/{saved}", headers=headers).json()
+            self.assertIn(action, report["Executive"])
+            self.assertEqual(report["Evidence"], body["source"])
+            self.assertEqual(
+                client.get("/v1/history", headers=headers).json()[0]["id"], saved
+            )

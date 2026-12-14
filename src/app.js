@@ -38,7 +38,11 @@ let rows = parse(cabin),
   custom = false,
   records = [];
 try {
-  records = JSON.parse(localStorage.getItem("recovery-v2") || "[]");
+  const stored = JSON.parse(localStorage.getItem("recovery-v2") || "[]");
+  if (Array.isArray(stored))
+    records = stored.filter(
+      (e) => e && Number.isFinite(e.cost) && typeof e.time === "string",
+    );
 } catch {}
 const escape = (s) =>
   String(s)
@@ -72,6 +76,11 @@ function reset() {
   update();
 }
 function update() {
+  $("verdict").textContent = "";
+  $("verify").disabled = custom;
+  $("verify").textContent = custom
+    ? "Custom CSV · local only"
+    : "Check against server";
   state = Object.fromEntries(
     controls.map((k) => [
       k,
@@ -171,15 +180,23 @@ function draw() {
     money(state.cap - selected.cost) +
     " left in the budget.";
   $("count").textContent = records.length;
+  $("band").textContent =
+    "Simulated finish · P50 D" + selected.p50 + " / P90 D" + selected.p90;
   renderChart();
 }
 function renderChart() {
   $("time").classList.toggle("active", !showTasks);
   $("tasks").classList.toggle("active", showTasks);
+  $("filter").hidden = !showTasks;
   if (showTasks) {
+    const q = $("search").value.toLowerCase().trim();
+    const matches = selected.tasks.filter((t) =>
+      [t.id, t.team, ...t.after].some((v) => v.toLowerCase().includes(q)),
+    );
+    $("matched").textContent = matches.length + " of " + rows.length;
     $("chart").innerHTML =
       '<div class="scroll"><table><thead><tr><th>Task</th><th>Team</th><th>After</th><th>Start</th><th>End</th></tr></thead><tbody>' +
-      selected.tasks
+      matches
         .map(
           (t) =>
             "<tr><td>" +
@@ -218,9 +235,11 @@ function renderChart() {
         "D" +
         day +
         "</span></div>";
-  const tracks = [{ finish: 48, id: "0" }, ...result.plans];
+  const tracks = [result.original, ...result.plans];
   tracks.forEach((p, i) => {
-    const day = i ? state.day : 40;
+    const integration = p.tasks.find((t) => t.id === "integration");
+    const review = p.tasks.find((t) => t.id === "review");
+    const day = integration.start;
     out +=
       '<div class="track ' +
       (p.reason ? "off" : "") +
@@ -231,8 +250,12 @@ function renderChart() {
       '%"><i style="flex:' +
       (day - start) +
       '"></i><i style="flex:' +
-      (p.finish - day - 3) +
-      '"></i><i style="flex:3"></i></div><em style="left:' +
+      (integration.end - day) +
+      '"></i><i class="gap" style="flex:' +
+      (review.start - integration.end) +
+      '"></i><i class="gate" style="flex:3"></i><i class="gap" style="flex:' +
+      (p.finish - review.end) +
+      '"></i></div><em style="left:' +
       pos(p.finish) +
       '%">' +
       p.finish +
@@ -240,7 +263,9 @@ function renderChart() {
   });
   $("chart").innerHTML =
     out +
-    '</div><div class="legend"><span><i class="wait"></i>Awaiting release</span><span><i class="work"></i>Integration</span><span><i class="quality"></i>Review</span></div>';
+    '</div><div class="legend"><span><i class="wait"></i>Waiting</span><span><i class="work"></i>Integration</span><span><i class="quality"></i>Review</span>' +
+    (custom ? '<span><i class="gap"></i>Other work</span>' : "") +
+    "</div>";
 }
 function modal(title, content) {
   $("panel").innerHTML = "<h2>" + title + "</h2>" + content;
@@ -248,6 +273,8 @@ function modal(title, content) {
 }
 $("project").onchange = () => {
   custom = false;
+  $("search").value = "";
+  $("imported")?.remove();
   rows = parse(
     { Cabin: cabin, Golden: golden, Software: software }[$("project").value],
   );
@@ -283,6 +310,13 @@ $("file").onchange = async () => {
     if (f.size > 50000) throw Error("CSV limit is 50 KB.");
     rows = parse(await f.text());
     custom = true;
+    $("imported")?.remove();
+    const opt = new Option("Imported schedule", "Custom", false, true);
+    opt.disabled = true;
+    opt.id = "imported";
+    $("project").add(opt);
+    $("project").value = "Custom";
+    $("search").value = "";
     update();
   } catch (e) {
     $("notice").textContent = e.message;
@@ -325,9 +359,20 @@ $("review").onclick = () => {
       state.day +
       '. Confirm the team can deliver the selected plan and escalate any remaining delay.</p><form id="record"><label>Decision<select id="action"><option>Approve</option><option>Revise</option><option>Reject</option></select></label><label>Reason and next action<textarea required minlength="5" maxlength="400" rows="3" id="note"></textarea></label><label><input type="checkbox" required> I checked the source date and assumptions.</label><button class="primary">Save decision</button></form>',
   );
+  if (selected !== result.best)
+    $("record").insertAdjacentHTML(
+      "afterbegin",
+      "<p class='warning'>You are overriding plan " +
+        result.best.id +
+        ". Record why this is preferable.</p>",
+    );
   $("record").onsubmit = (e) => {
     e.preventDefault();
-    if ($("note").value.trim().length < 5) return $("note").focus();
+    if ($("note").value.trim().length < 5) {
+      $("note").setCustomValidity("Enter at least five non-space characters.");
+      $("note").oninput = () => $("note").setCustomValidity("");
+      return $("note").reportValidity();
+    }
     const entry = {
       time: new Date().toISOString(),
       project: label(),
@@ -388,7 +433,7 @@ $("export").onclick = () => {
             scenario: state,
             selected: selected.id,
             results: result,
-            history: records,
+            comparison: pinned,
           },
           null,
           2,
@@ -400,5 +445,128 @@ $("export").onclick = () => {
   a.download = "recovery-review.json";
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+};
+$("search").oninput = renderChart;
+let pinned = null;
+function snapshot() {
+  return {
+    project: label(),
+    plan: selected.id,
+    finish: selected.finish,
+    cost: selected.cost,
+    late: selected.late,
+    state,
+  };
+}
+$("snap").onclick = () => {
+  const now = snapshot();
+  const columns = [
+    ["Project", (e) => e.project],
+    ["Plan", (e) => e.plan],
+    ["Release", (e) => "D" + e.state.day],
+    ["Target", (e) => "D" + e.state.target],
+    ["Budget", (e) => money(e.state.cap)],
+    ["Preparation", (e) => (e.state.prep ? "Yes" : "No")],
+    ["Crew", (e) => (e.state.crew ? "Yes" : "No")],
+    ["Finish", (e) => "D" + e.finish],
+    ["Delay", (e) => e.late + " days"],
+    ["Cost", (e) => money(e.cost)],
+  ];
+  modal(
+    "Compare scenarios",
+    (pinned
+      ? "<table><tr><th>Measure</th><th>Pinned</th><th>Current</th></tr>" +
+        columns
+          .map(
+            ([key, get]) =>
+              "<tr><td>" +
+              key +
+              "</td><td>" +
+              escape(get(pinned)) +
+              "</td><td>" +
+              escape(get(now)) +
+              "</td></tr>",
+          )
+          .join("") +
+        "</table>"
+      : "<p>Pin the current scenario, adjust the controls, then open this comparison again. Pins last until you refresh.</p>") +
+      '<button class="primary" id="pin">Pin current scenario</button>',
+  );
+  $("pin").onclick = () => {
+    pinned = now;
+    dlg.close();
+    $("snap").textContent = "Compare with " + now.plan;
+  };
+};
+$("challenge").onclick = () => {
+  const other = evaluate(rows, { ...state, prep: false }).best;
+  const strongest = result.plans.find((p) => p.id === "C");
+  const bottleneck = selected.tasks
+    .filter((t) => t.end === selected.finish)
+    .map((t) => t.id);
+  modal(
+    "Challenge plan " + selected.id,
+    "<p><b>What determines the finish?</b><br>" +
+      bottleneck.join(", ") +
+      " ends on day " +
+      selected.finish +
+      ". Confirm its duration and the mandatory three-day review.</p><p><b>What if preparation is unavailable?</b><br>Plan " +
+      other.id +
+      " becomes the preferred feasible option, finishing on day " +
+      other.finish +
+      ".</p><p><b>Is the extra crew justified?</b><br>" +
+      (strongest.reason
+        ? "C is unavailable. " + strongest.reason + "."
+        : "C costs €4,000 more than B and recovers " +
+          (result.plans[1].finish - strongest.finish) +
+          " additional day(s).") +
+      "</p><p><b>Uncertainty</b><br>The 90th percentile is day " +
+      selected.p90 +
+      " under synthetic completion shocks. Check the assumptions with the team.</p>",
+  );
+};
+$("verify").onclick = async () => {
+  if (custom) return;
+  const original = result;
+  const query = new URLSearchParams(
+    ["day", "target", "cap", "prep", "crew"].map((k) => [k, Number(state[k])]),
+  );
+  $("verdict").textContent = "Checking schedule…";
+  try {
+    const response = await fetch("/api/verify?" + query, {
+      signal: AbortSignal.timeout(25000),
+    });
+    if (!response.ok) throw Error();
+    const remote = await response.json();
+    if (result !== original) return;
+    const feasible = result.plans.filter((p) => !p.reason);
+    const valid =
+      remote.best === result.best.id &&
+      remote.plans.length === feasible.length &&
+      feasible.every((p) =>
+        remote.plans.some(
+          (r) =>
+            r.id === p.id &&
+            r.finish === p.finish &&
+            r.cost === p.cost &&
+            r.late === p.late,
+        ),
+      );
+    $("verdict").textContent = valid
+      ? "Server matched feasible plans and ranking."
+      : "Mismatch. Check the inputs before deciding.";
+  } catch {
+    if (result === original)
+      $("verdict").textContent =
+        "Server unavailable. Showing local results only.";
+  }
+};
+$("brief").onclick = () => {
+  const last = showTasks;
+  showTasks = false;
+  renderChart();
+  window.print();
+  showTasks = last;
+  renderChart();
 };
 reset();

@@ -8,3 +8,4 @@ __pycache__/
 .venv/
 .ruff_cache/
 local/ops/*.png
+audit-output/

@@ -38,7 +38,8 @@
       <div class="row title">
         <h1>Milestone recovery</h1>
         <div class="row">
-          <button id="import"><i data-lucide="upload"></i>Import CSV</button
+          <button id="snap">Compare scenarios</button
+          ><button id="import"><i data-lucide="upload"></i>Import CSV</button
           ><input id="file" type="file" accept=".csv" hidden /><button
             id="export"
           >
@@ -58,6 +59,14 @@
                 ><button id="tasks">Tasks</button>
               </div>
             </div>
+            <div id="filter" hidden>
+              <input
+                type="search"
+                id="search"
+                placeholder="Find task, team or predecessor"
+                aria-label="Find task, team or predecessor"
+              /><span id="matched"></span>
+            </div>
             <div id="chart"></div>
           </section>
           <section>
@@ -68,6 +77,10 @@
               </button>
             </div>
             <div id="options"></div>
+            <div class="extras">
+              <button class="link" id="challenge">Challenge this plan</button
+              ><button class="link" id="brief">Print brief / PDF</button>
+            </div>
           </section>
         </div>
         <aside>
@@ -142,6 +155,9 @@
             <small>PM REVIEW</small>
             <h2 id="choice"></h2>
             <p id="why"></p>
+            <div id="band"></div>
+            <button id="verify">Check against server</button>
+            <div role="status" id="verdict"></div>
             <button class="primary" id="review">
               Review decision<i data-lucide="arrow-right"></i>
             </button>
@@ -149,7 +165,7 @@
         </aside>
       </div>
       <footer>
-        Local simulation · Decisions stay in this browser.
+        Local decisions · Server check uses five numeric inputs only.
         <a href="/Golden.csv" download>Download sample CSV</a>
       </footer>
     </main>

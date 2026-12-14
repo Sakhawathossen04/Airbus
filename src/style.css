@@ -691,3 +691,127 @@ dialog select {
     content: " late";
   }
 }
+.bar .gap,
+.gap,
+.bar i.gap:last-child {
+  background: #cbb58a;
+}
+.bar .gate {
+  background: #355f86;
+}
+#band,
+#verdict {
+  font-size: 13px;
+  color: #b9e8de;
+  margin-top: 12px;
+}
+#verdict:empty {
+  display: none;
+}
+#verify {
+  margin-top: 14px;
+  color: white;
+  border: 1px solid #548090;
+  background: transparent;
+  width: 100%;
+}
+#verify:hover {
+  background: #204453;
+}
+#verify:disabled {
+  opacity: 0.7;
+}
+.extras,
+#filter:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--line);
+}
+#search {
+  padding: 8px 12px;
+  width: 70%;
+  border: 1px solid #afc3cb;
+  border-radius: 6px;
+}
+#matched {
+  font-size: 12px;
+}
+.warning {
+  background: #fff0d9;
+  padding: 8px;
+}
+.title > div,
+.legend {
+  flex-wrap: wrap;
+}
+dialog {
+  overflow: auto;
+}
+@media (max-width: 650px) {
+  .title > div button {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .extras {
+    padding: 9px;
+  }
+  .legend {
+    gap: 6px;
+  }
+  .extras .link {
+    font-size: 12px;
+  }
+  .title > div {
+    gap: 5px;
+  }
+  dialog {
+    padding: 16px;
+  }
+  dialog td,
+  dialog th {
+    white-space: normal;
+    padding: 6px;
+    font-size: 12px;
+  }
+}
+@media print {
+  header,
+  button,
+  .tabs,
+  .extras,
+  .settings,
+  .title > div,
+  footer,
+  aside section:first-child,
+  .synthetic {
+    display: none !important;
+  }
+  #layout,
+  aside {
+    display: block;
+  }
+  .action {
+    margin-top: 12px;
+    background: white;
+    color: black;
+  }
+  .action p,
+  #band,
+  #verdict,
+  .action small {
+    color: #123;
+  }
+  body {
+    background: white;
+    print-color-adjust: exact;
+  }
+  .title:after {
+    content: "AeroSynapse · Synthetic scenario";
+  }
+  section {
+    break-inside: avoid;
+  }
+}

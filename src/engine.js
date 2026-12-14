@@ -2,10 +2,16 @@ import Papa from "papaparse";
 import model from "./model.json" with { type: "json" };
 
 export function parse(text) {
-  const { data, errors } = Papa.parse(text.trim(), {
+  const { data, errors, meta } = Papa.parse(text.trim(), {
     header: true,
     skipEmptyLines: true,
   });
+  if (
+    !["id", "days", "team", "after", "kind"].every((k) =>
+      meta.fields?.includes(k),
+    )
+  )
+    throw Error("Required columns: id, days, team, after, kind.");
   if (errors.length || data.length < 3 || data.length > 200)
     throw Error("Use the sample CSV format with 3–200 rows.");
   const graph = new Map();
@@ -129,5 +135,7 @@ export function evaluate(rows, s) {
     margin >= -14 && margin <= 20
       ? (100 / (1 + Math.exp(-z))).toFixed(1)
       : null;
-  return { plans, best, risk, margin };
+  const tasks = schedule(rows, 40, 0);
+  const original = { tasks, finish: Math.max(...tasks.map((t) => t.end)) };
+  return { plans, best, risk, margin, original };
 }
