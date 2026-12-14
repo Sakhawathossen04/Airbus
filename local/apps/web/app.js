@@ -33,10 +33,29 @@ function stale() {
   $("report").hidden = true;
 }
 async function login() {
-  token = (await api("session/" + value("role"))).token;
+  token = "";
+  $("history").textContent = "";
+  $("report").hidden = true;
+  $("report").textContent = "";
+  const session = await api("session/" + value("role"));
+  if (session.restricted) {
+    const prompt = document.createElement("dialog");
+    prompt.innerHTML =
+      '<form method="dialog"><label>Local role key<input autocomplete="off" type="password" required></label><button>Connect</button></form>';
+    document.body.append(prompt);
+    prompt.showModal();
+    await new Promise((resolve) => (prompt.onclose = resolve));
+    token = prompt.querySelector("input").value;
+    prompt.remove();
+  } else token = session.token;
   $("go").disabled = value("role") === "viewer";
   $("save").disabled = value("role") !== "pm";
-  await historyList();
+  try {
+    await historyList();
+  } catch {
+    $("status").textContent =
+      "Check the local role key and select your role again.";
+  }
 }
 $("role").onchange = () => {
   stale();
@@ -160,9 +179,18 @@ $("choice").onchange = draw;
 async function show(id) {
   const data = await api("reports/" + id);
   $("report").hidden = false;
+  const brief = document.createElement("button");
+  brief.textContent = "Draft a local summary";
+  brief.onclick = async () => {
+    const response = await api("brief/" + id);
+    $("report").append("\n" + response.mode + " — " + response.text);
+    brief.remove();
+  };
+
   $("report").textContent = Object.entries(data)
     .map(([k, v]) => k + " — " + v)
     .join("\n");
+  $("report").append("\n", brief);
 }
 async function historyList() {
   const rows = await api("history");

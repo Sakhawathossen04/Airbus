@@ -1,0 +1,26 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: ${PG_PASS:?Set PG_PASS to a random hexadecimal password}
+      POSTGRES_DB: aero
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d aero"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  app:
+    build: .
+    ports: ["127.0.0.1:8077:8077"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      AERO_DATABASE_URL: postgresql://postgres:${PG_PASS}@postgres:5432/aero
+      AERO_VIEWER_KEY: ${AERO_VIEWER_KEY:?Set AERO_VIEWER_KEY}
+      AERO_ANALYST_KEY: ${AERO_ANALYST_KEY:?Set AERO_ANALYST_KEY}
+      AERO_PM_KEY: ${AERO_PM_KEY:?Set AERO_PM_KEY}
+volumes:
+  pgdata:
