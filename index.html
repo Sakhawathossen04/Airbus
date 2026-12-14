@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>AeroSynapse · Milestone recovery</title>
+    <link rel="icon" href="/wing.svg" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap row">
+        <strong class="logo"><img src="/wing.svg" alt="" />AeroSynapse</strong>
+        <nav>
+          <button id="workspace" class="current">
+            <i data-lucide="panels-top-left"></i>Workspace</button
+          ><button id="audit">
+            <i data-lucide="history"></i>Decision log <span id="count"></span>
+          </button>
+        </nav>
+        <div class="tools row">
+          <button id="guide"><i data-lucide="circle-help"></i>Guide</button
+          ><span class="avatar">PM</span>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="row context">
+        <label
+          ><i data-lucide="plane"></i
+          ><select id="project" aria-label="Project">
+            <option value="Cabin">Cabin modernisation</option>
+            <option value="Software">Software release</option>
+            <option value="Golden">Reference case</option>
+          </select></label
+        ><span>/</span> <span id="meta"></span
+        ><span class="synthetic">Synthetic data</span>
+      </div>
+      <div class="row title">
+        <h1>Milestone recovery</h1>
+        <div class="row">
+          <button id="import"><i data-lucide="upload"></i>Import CSV</button
+          ><input id="file" type="file" accept=".csv" hidden /><button
+            id="export"
+          >
+            <i data-lucide="download"></i>Export
+          </button>
+        </div>
+      </div>
+      <div id="notice" role="status"></div>
+      <div id="layout">
+        <div class="left">
+          <section class="timeline">
+            <div class="kpis" id="kpis"></div>
+            <div class="row heading">
+              <h2>Schedule impact</h2>
+              <div class="tabs">
+                <button id="time" class="active">Timeline</button
+                ><button id="tasks">Tasks</button>
+              </div>
+            </div>
+            <div id="chart"></div>
+          </section>
+          <section>
+            <div class="row heading">
+              <h2>Recovery options</h2>
+              <button class="link" id="method">
+                Ranking logic <i data-lucide="arrow-up-right"></i>
+              </button>
+            </div>
+            <div id="options"></div>
+          </section>
+        </div>
+        <aside>
+          <section>
+            <div class="row heading">
+              <h2>Scenario inputs</h2>
+              <button id="reset" class="link">
+                <i data-lucide="rotate-ccw"></i>Reset
+              </button>
+            </div>
+            <div class="settings">
+              <label
+                >Revised release <output id="delivery"></output
+                ><input type="range" id="day" min="40" max="64" /><span
+                  class="row hints"
+                  ><span>Day 40</span><span>Day 64</span></span
+                ></label
+              >
+              <label
+                >Budget ceiling <output id="budget"></output
+                ><input
+                  type="range"
+                  id="cap"
+                  min="0"
+                  max="10000"
+                  step="500"
+                /><span class="row hints"
+                  ><span>€0</span><span>€10,000</span></span
+                ></label
+              >
+              <div class="switches">
+                <label
+                  >Preparation slot<input
+                    type="checkbox"
+                    id="prep"
+                    role="switch"
+                /></label>
+                <label
+                  >Additional crew<input
+                    type="checkbox"
+                    id="crew"
+                    role="switch"
+                /></label>
+              </div>
+              <details>
+                <summary>Forecast settings</summary>
+                <label
+                  >Open blockers
+                  <select id="blockers">
+                    <option>0</option>
+                    <option>1</option>
+                    <option>2</option>
+                    <option>3</option>
+                  </select></label
+                ><label
+                  >Revisions
+                  <select id="revisions">
+                    <option>0</option>
+                    <option>1</option>
+                    <option>2</option>
+                    <option>3</option>
+                    <option>4</option>
+                  </select></label
+                ><label
+                  >Target day
+                  <select id="target"></select
+                ></label>
+              </details>
+            </div>
+          </section>
+          <section class="action">
+            <small>PM REVIEW</small>
+            <h2 id="choice"></h2>
+            <p id="why"></p>
+            <button class="primary" id="review">
+              Review decision<i data-lucide="arrow-right"></i>
+            </button>
+          </section>
+        </aside>
+      </div>
+      <footer>
+        Local simulation · Decisions stay in this browser.
+        <a href="/Golden.csv" download>Download sample CSV</a>
+      </footer>
+    </main>
+    <dialog>
+      <form method="dialog">
+        <button aria-label="Close" class="close">
+          <i data-lucide="x"></i>
+        </button>
+      </form>
+      <div id="panel"></div>
+    </dialog>
+    <script type="module" src="/src/app.js"></script>
+  </body>
+</html>

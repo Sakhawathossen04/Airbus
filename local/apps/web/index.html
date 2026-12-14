@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>AeroSynapse • Recovery review</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #eff3f7;
+      color: #152e49;
+      font:
+        15px/1.5 Arial,
+        sans-serif;
+    }
+    header,
+    nav,
+    .line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      background: #102b44;
+      color: white;
+      padding: 15px 5%;
+    }
+    header b {
+      font-size: 21px;
+      letter-spacing: -0.7px;
+    }
+    header i {
+      color: #59e0cb;
+    }
+    main {
+      width: min(1240px, 92%);
+      margin: 30px auto;
+    }
+    h1 {
+      font-size: 32px;
+      letter-spacing: -1px;
+      margin: 0;
+    }
+    h2 {
+      font-size: 18px;
+      margin: 0 0 12px;
+    }
+    small,
+    .tag {
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      font-size: 11px;
+      text-transform: uppercase;
+      color: #147365;
+    }
+    header small {
+      color: #a6dcdf;
+    }
+    section,
+    article {
+      background: white;
+      border: 1px solid #dae2eb;
+      border-radius: 14px;
+      padding: 20px;
+      margin: 16px 0;
+    }
+    aside {
+      min-width: 0;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 315px minmax(0, 1fr);
+      gap: 20px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    input,
+    textarea,
+    select,
+    button {
+      font:
+        15px Arial,
+        sans-serif;
+      border: 1px solid #cbd6df;
+      border-radius: 7px;
+      padding: 8px;
+      max-width: 100%;
+      background: white;
+      color: inherit;
+    }
+    input:not([type="checkbox"]),
+    textarea {
+      width: 100%;
+    }
+    input[type="checkbox"] {
+      accent-color: teal;
+    }
+    header select {
+      color: #123;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin: 10px 0;
+    }
+    button {
+      cursor: pointer;
+      background: #096a61;
+      color: white;
+      border: none;
+      font-weight: 600;
+      padding: 10px 16px;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    button:hover {
+      background: #10544e;
+    }
+    p {
+      margin: 8px 0;
+      color: #526780;
+    }
+    .hero {
+      background: #153753;
+      color: white;
+    }
+    .hero p {
+      color: #cbdeed;
+    }
+    .hero small {
+      color: #74ddcf;
+    }
+    .big {
+      font-weight: 700;
+      font-size: 27px;
+    }
+    article {
+      margin: 0;
+      padding: 14px;
+    }
+    .best {
+      border: 2px solid #088474;
+      background: #edfaf7;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      margin: 8px 0;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 14px;
+    }
+    td,
+    th {
+      padding: 7px;
+      border-bottom: 1px solid #dae2eb;
+      text-align: left;
+    }
+    .scroll {
+      max-height: 250px;
+      overflow: auto;
+    }
+    #status {
+      color: #94350b;
+      font-weight: 600;
+    }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .bar {
+      background: #0e8277;
+      display: block;
+      height: 9px;
+      border-radius: 4px;
+    }
+    #report {
+      background: #edf5fa;
+      padding: 12px;
+    }
+    @media (max-width: 900px) {
+      .layout,
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      main {
+        margin: 14px auto;
+      }
+      .big {
+        font-size: 21px;
+      }
+    }
+    @media print {
+      header,
+      aside,
+      button,
+      input,
+      select,
+      textarea {
+        display: none;
+      }
+      .layout {
+        display: block;
+      }
+    }
+  </style>
+  <header>
+    <b><i>◢</i> AeroSynapse AI</b
+    ><small>Decision workspace &nbsp; / &nbsp; Synthetic data</small
+    ><select id="role" aria-label="Demo role">
+      <option value="pm">Project manager</option>
+      <option value="analyst">Analyst</option>
+      <option value="viewer">Viewer</option>
+    </select>
+  </header>
+  <main>
+    <nav>
+      <div>
+        <small>Programme planning &nbsp; / &nbsp; Milestone 01</small>
+        <h1>Recovery review</h1>
+      </div>
+      <label
+        >View
+        <select id="mode">
+          <option>Guided</option>
+          <option>Expert</option>
+        </select></label
+      >
+      <button onclick="window.print()">Print review</button>
+    </nav>
+    <details id="guide">
+      <summary>Practice • Should the fastest plan always win?</summary>
+      <p>
+        Before comparing, write down the outcome you expect. Plan C costs
+        €6,000. With €3,000 authorised it cannot be selected. Verify the quality
+        review and raise any unresolved delay with the sponsor. Ask an
+        experienced colleague to challenge your assumption, then capture their
+        reasoning in the decision log.
+      </p>
+    </details>
+    <div class="layout">
+      <aside>
+        <section id="inputs">
+          <h2>01 &nbsp; Verify the change</h2>
+          <label
+            >Project
+            <select id="project">
+              <option>Cabin</option>
+              <option>Software</option>
+              <option>Golden</option>
+            </select></label
+          >
+          <details>
+            <summary>Import a task CSV</summary>
+            <input type="file" id="file" accept=".csv" />
+            <p>
+              Use the supplied task schema. A selected file replaces the sample.
+            </p>
+          </details>
+          <p>Baseline v1 · Release day 40<br />Target · Finish by day 55</p>
+          <label
+            >Revision v2<textarea id="source" rows="2">
+Confirmed release on day 54.</textarea>
+          </label>
+          <label
+            >Revised working day<input type="number" id="day" value="54"
+          /></label>
+          <label
+            ><input type="checkbox" id="confirmed" /> I verified the revised
+            date</label
+          >
+          <hr />
+          <h2>02 &nbsp; Set constraints</h2>
+          <label
+            >Budget ceiling (€)<input type="number" id="cap" value="3000"
+          /></label>
+          <label
+            ><input type="checkbox" id="prep" checked /> Preparation slot
+            available</label
+          >
+          <label
+            ><input type="checkbox" id="crew" checked /> Extra crew
+            available</label
+          >
+          <details>
+            <summary>Forecast inputs</summary>
+            <label
+              >Open blockers (0–3)<input
+                id="blockers"
+                type="number"
+                value="0" /></label
+            ><label
+              >Revisions (0–4)<input id="revisions" type="number" value="1"
+            /></label>
+          </details>
+          <button id="go">Compare plans →</button>
+          <p id="status" role="alert"></p>
+        </section>
+      </aside>
+      <div>
+        <section class="hero" id="hero">
+          <small>Review queue &nbsp; / &nbsp; 01</small>
+          <h2>Delivery and schedule disagree</h2>
+          <p>
+            Confirm the source on the left. Compare the cost of recovering time
+            against the risk of missing the milestone.
+          </p>
+        </section>
+        <div id="cards"></div>
+        <section id="review" hidden>
+          <h2>03 &nbsp; Challenge the recommendation</h2>
+          <p id="why"></p>
+          <details>
+            <summary>Inspect task timing and dependencies</summary>
+            <div id="schedule" class="scroll"></div>
+          </details>
+          <details>
+            <summary>How was this calculated?</summary>
+            <p>
+              CP-SAT schedules one task per team at once. Preparation uses a
+              separately reserved slot. The quality review always takes three
+              days. P50 and P90 are the median and 90th percentile finish days
+              under 1,000 synthetic completion shocks. The logistic score
+              applies only to Plan A.
+            </p>
+          </details>
+          <div class="line">
+            <label
+              >Option
+              <select id="choice"></select></label
+            ><label
+              >Decision
+              <select id="action">
+                <option>Approve</option>
+                <option>Revise</option>
+                <option>Reject</option>
+              </select></label
+            >
+          </div>
+          <label
+            >Reason and next action<textarea
+              id="note"
+              rows="2"
+              placeholder="Which assumption did you verify? Who owns the delay?"
+            ></textarea></label
+          ><button id="save">Record decision</button>
+          <p role="status" id="message"></p>
+        </section>
+        <section>
+          <h2>Decision history</h2>
+          <div id="history"></div>
+          <pre id="report" hidden></pre>
+        </section>
+      </div>
+    </div>
+  </main>
+  <script src="/app.js"></script>
+</html>

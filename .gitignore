@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.vercel/
+.env*
+__pycache__/
+*.sqlite*
+*.pyc
+.venv/
+.ruff_cache/
+local/ops/*.png

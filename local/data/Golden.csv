@@ -1,0 +1,4 @@
+id,days,team,after,kind
+delivery,0,supply,,release
+integration,5,integration,delivery,work
+review,3,quality,integration,gate

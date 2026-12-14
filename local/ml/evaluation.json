@@ -1,0 +1,16 @@
+{
+  "logistic": {
+    "validation_AP": 0.9951687978488141,
+    "validation_Brier": 0.04893456297008107,
+    "test_AP": 0.9830178088004669,
+    "test_Brier": 0.07843249878406132
+  },
+  "tree": {
+    "validation_AP": 0.9952513493674184,
+    "validation_Brier": 0.04875357449054718,
+    "test_AP": 0.9831642842421041,
+    "test_Brier": 0.07281810790300369
+  },
+  "cohort_sha256": "7e03fae8e0c44927d834d90fb20c9cca21cb561e2026544a747e46209c762334",
+  "baseline_AP": 0.8533333333333333
+}
